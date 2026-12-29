@@ -1,4 +1,4 @@
-const CACHE = "drive-music-shell-v2.0.6";
+const CACHE = "drive-music-shell-v2.0.7";
 const SHELL = ["./", "./index.html", "./config.js", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -7,7 +7,7 @@ self.addEventListener("install", (e) => {
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    caches.keys().then((ks) => Promise.all(ks.filter(k => k.startsWith('drive-music-') && k !== CACHE).map((k) => caches.delete(k))))
   );
   self.clients.claim();
 });

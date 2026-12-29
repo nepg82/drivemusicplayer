@@ -352,10 +352,11 @@ if ("mediaSession" in navigator) {
 /* ---------- Service worker killer (tap the 🎵) ---------- */
 $("reset").addEventListener("click", async () => {
   if (!confirm("Reset app? This unregisters the service worker, clears app caches, and reloads.")) return;
+  try { if (!(await fetch('manifest.json?ping=' + Date.now(), { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(4000) })).ok) throw 0; } catch { alert("No connection, not reset."); return; }
   try {
-    const regs = await navigator.serviceWorker.getRegistrations();
+    const regs = (await navigator.serviceWorker.getRegistrations()).filter(r => r.scope === new URL('./', location.href).href);
     await Promise.all(regs.map((r) => r.unregister()));
-    await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+    await Promise.all((await caches.keys()).filter((k) => k.startsWith("drive-music-")).map((k) => caches.delete(k)));
   } catch {}
   location.reload();
 });
